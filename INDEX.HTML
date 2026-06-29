@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Finance - Ultra Premium</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#0b0c10] text-gray-200 font-sans pb-24 lg:pb-0">
+
+    <div class="flex h-screen overflow-hidden relative">
+        <div class="hidden lg:flex w-64 bg-[#14151f] p-6 flex-col justify-between shrink-0 border-r border-purple-900/20 id-sidebar">
+            <div>
+                <div class="flex justify-between items-center mb-8">
+                    <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">My Finance</h1>
+                </div>
+                <nav class="space-y-2">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full text-left py-2 px-4 bg-purple-600 text-white rounded-xl shadow transition flex items-center gap-2"><span>🏠</span> Dashboard</button>
+                    <button onclick="switchTab('analisis')" id="nav-analisis" class="w-full text-left py-2 px-4 text-gray-400 hover:bg-[#1c1d2a] hover:text-white rounded-xl transition flex items-center gap-2"><span>📊</span> Analisis & Grafik</button>
+                    <button onclick="switchTab('anggaran')" id="nav-anggaran" class="w-full text-left py-2 px-4 text-gray-400 hover:bg-[#1c1d2a] hover:text-white rounded-xl transition flex items-center gap-2"><span>💰</span> Alokasi Anggaran</button>
+                    <button onclick="switchTab('utang')" id="nav-utang" class="w-full text-left py-2 px-4 text-gray-400 hover:bg-[#1c1d2a] hover:text-white rounded-xl transition flex items-center gap-2"><span>🤝</span> Utang & Piutang</button>
+                    <button onclick="switchTab('pengaturan')" id="nav-pengaturan" class="w-full text-left py-2 px-4 text-gray-400 hover:bg-[#1c1d2a] hover:text-white rounded-xl transition flex items-center gap-2"><span>⚙️</span> Pengaturan Akun</button>
+                </nav>
+            </div>
+            <div class="text-xs text-gray-500">© 2026 My Finance App</div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-10">
+            
+            <div id="tab-dashboard" class="space-y-6 tab-content">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white flex items-center gap-2">
+                        Selamat Pagi, <span id="display-name"></span>! 👋
+                    </h2>
+                    <p class="text-sm text-gray-400 mt-1">Ringkasan keuangan bulan ini</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-600 via-indigo-600 to-purple-800 p-6 rounded-3xl shadow-xl shadow-purple-900/20 relative overflow-hidden">
+                    <p class="text-xs text-purple-200 uppercase tracking-wider font-semibold">Saldo Bersih</p>
+                    <p class="text-3xl md:text-4xl font-bold text-white mt-1" id="total-balance">Rp 0</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-white/10 text-xs">
+                        <div>
+                            <p class="text-purple-200 flex items-center gap-1">📈 Masuk</p>
+                            <p class="text-sm font-semibold text-white mt-0.5" id="mini-income">Rp 0</p>
+                        </div>
+                        <div>
+                            <p class="text-purple-200 flex items-center gap-1">📉 Keluar</p>
+                            <p class="text-sm font-semibold text-white mt-0.5" id="mini-expense">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-[#14151f] border border-gray-800 p-4 rounded-2xl id-card">
+                        <span class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl text-xs inline-block">📈</span>
+                        <p class="text-xs text-gray-400 mt-3">Pemasukan</p>
+                        <p class="text-base md:text-xl font-bold text-emerald-400 mt-1" id="total-income">Rp 0</p>
+                    </div>
+                    <div class="bg-[#14151f] border border-gray-800 p-4 rounded-2xl id-card">
+                        <span class="p-2 bg-rose-500/10 text-rose-400 rounded-xl text-xs inline-block">📉</span>
+                        <p class="text-xs text-gray-400 mt-3">Pengeluaran</p>
+                        <p class="text-base md:text-xl font-bold text-rose-400 mt-1" id="total-expense">Rp 0</p>
+                    </div>
+                    <div class="bg-[#14151f] border border-gray-800 p-4 rounded-2xl id-card">
+                        <span class="p-2 bg-blue-500/10 text-blue-400 rounded-xl text-xs inline-block">💳</span>
+                        <p class="text-xs text-gray-400 mt-3">Sisa Budget</p>
+                        <p class="text-base md:text-xl font-bold text-blue-400 mt-1" id="total-budget-left">Rp 0</p>
+                    </div>
+                    <div class="bg-[#14151f] border border-gray-800 p-4 rounded-2xl id-card">
+                        <span class="p-2 bg-purple-500/10 text-purple-400 rounded-xl text-xs inline-block">🎯</span>
+                        <p class="text-xs text-gray-400 mt-3">Target</p>
+                        <p class="text-base md:text-xl font-bold text-purple-400 mt-1" id="target-percentage">0%</p>
+                    </div>
+                </div>
+
+                <div id="input-modal" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 hidden">
+                    <div class="bg-[#14151f] border border-gray-800 w-full max-w-md p-6 rounded-3xl space-y-4 shadow-2xl">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-white">Tambah Catatan</h3>
+                            <button onclick="toggleModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <input type="date" id="input-date" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2.5">
+                            <input type="text" id="input-desc" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2.5" placeholder="Keterangan">
+                            <input type="number" id="input-amount" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2.5" placeholder="Jumlah Uang (Rp)">
+                            <select id="input-type" onchange="updateCategories()" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2.5">
+                                <option value="Pemasukan">Pemasukan</option>
+                                <option value="Pengeluaran">Pengeluaran</option>
+                            </select>
+                            <select id="input-category" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2.5"></select>
+                            <button onclick="addTransaction(); toggleModal();" class="w-full bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-purple-600/30">Simpan Transaksi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 id-card">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+                        <h3 class="text-base font-bold">Detail Riwayat</h3>
+                        <input type="text" id="search-bar" oninput="render()" class="bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2 text-xs w-full sm:w-64" placeholder="🔍 Cari transaksi...">
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[450px] text-xs">
+                            <thead><tr class="border-b border-gray-800 text-gray-500 font-semibold"><th class="pb-3">Tanggal</th><th class="pb-3">Keterangan</th><th class="pb-3">Kategori</th><th class="pb-3 text-right">Jumlah</th></tr></thead>
+                            <tbody class="divide-y divide-gray-800/50" id="transaction-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-analisis" class="space-y-6 tab-content hidden">
+                <h2 class="text-2xl font-bold">📊 Analisis Grafik</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 flex flex-col items-center id-card">
+                        <div class="w-full max-w-[220px]"><canvas id="expenseChart"></canvas></div>
+                    </div>
+                    <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 id-card">
+                        <h3 class="text-sm font-semibold mb-4">Kesehatan Pengeluaran</h3>
+                        <div class="space-y-4 text-xs" id="health-report"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-anggaran" class="space-y-6 tab-content hidden">
+                <h2 class="text-2xl font-bold">💰 Pengaturan Anggaran</h2>
+                <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 id-card">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="budget-settings-list"></div>
+                </div>
+            </div>
+
+            <div id="tab-utang" class="space-y-6 tab-content hidden">
+                <h2 class="text-2xl font-bold">🤝 Catatan Buku Utang</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 id-card">
+                        <div class="space-y-3 text-xs">
+                            <input type="text" id="loan-name" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2" placeholder="Nama">
+                            <input type="number" id="loan-amount" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2" placeholder="Jumlah (Rp)">
+                            <select id="loan-type" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2"><option value="Utang">Saya Berutang</option><option value="Piutang">Dia Berutang</option></select>
+                            <input type="date" id="loan-due" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2"><button onclick="addLoan()" class="w-full bg-purple-600 text-white font-bold py-2 rounded-xl">Simpan</button>
+                        </div>
+                    </div>
+                    <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 lg:col-span-2 id-card overflow-x-auto"><table class="w-full text-left text-xs min-w-[400px]"><thead><tr class="border-b border-gray-800 text-gray-400"><th class="pb-2">Nama</th><th class="pb-2">Jenis</th><th class="pb-2">Jumlah</th><th class="pb-2">Tempo</th><th class="pb-2 text-right">Aksi</th></tr></thead><tbody id="loan-table" class="divide-y divide-gray-800"></tbody></table></div>
+                </div>
+            </div>
+
+            <div id="tab-pengaturan" class="space-y-6 tab-content hidden">
+                <h2 class="text-2xl font-bold">⚙️ Pengaturan</h2>
+                <div class="bg-[#14151f] p-5 rounded-2xl border border-gray-800 id-card max-w-xl space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Ganti Nama Kamu</label>
+                        <input type="text" id="username-input" oninput="saveUsername()" class="w-full bg-[#1c1d2a] border border-gray-700 rounded-xl px-4 py-2 text-sm" placeholder="Contoh: ymori">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Set Target Tabungan Finansial</label>
+                        <button onclick="changeTarget()" class="bg-[#1c1d2a] border border-gray-700 text-white text-xs font-semibold py-2 px-4 rounded-xl">Ubah Target Uang</button>
+                    </div>
+                    <div class="pt-4 border-t border-gray-800 flex gap-3">
+                        <button onclick="exportToCSV()" class="bg-blue-600/20 text-blue-400 py-2 px-4 rounded-xl text-xs font-semibold">📥 Ekspor Data</button>
+                        <button onclick="resetData()" class="bg-rose-600/20 text-rose-400 py-2 px-4 rounded-xl text-xs font-semibold">⚠️ Reset Semua</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-[#0d0e15]/90 backdrop-blur-xl border-t border-gray-800/60 flex justify-around items-center py-2 z-40 id-bottom-nav">
+        <button onclick="switchTab('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center text-purple-400 font-bold">
+            <span class="text-xl">🎛️</span>
+        </button>
+        <button onclick="switchTab('analisis')" id="mobile-nav-analisis" class="flex flex-col items-center text-gray-500">
+            <span class="text-xl">📊</span>
+        </button>
+        
+        <button onclick="toggleModal()" class="w-14 h-14 bg-gradient-to-tr from-purple-500 to-indigo-600 rounded-full text-white text-3xl font-light flex items-center justify-center -mt-6 shadow-lg shadow-purple-600/40 border-4 border-[#0b0c10] transform active:scale-95 transition-all">
+            +
+        </button>
+        
+        <button onclick="switchTab('anggaran')" id="mobile-nav-anggaran" class="flex flex-col items-center text-gray-500">
+            <span class="text-xl">🎯</span>
+        </button>
+        <button onclick="switchTab('pengaturan')" id="mobile-nav-pengaturan" class="flex flex-col items-center text-gray-500">
+            <span class="text-xl">⚙️</span>
+        </button>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
